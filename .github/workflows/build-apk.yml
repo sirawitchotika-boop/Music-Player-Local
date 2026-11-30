@@ -46,6 +46,10 @@ on:
       - 'scripts/prepare-signing-test.sh'
       - 'tests/m4-signing.test.mjs'
 
+concurrency:
+  group: build-apk-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -187,6 +191,7 @@ jobs:
         with:
           name: GT-SoundMaster-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 1
 
       - name: Upload isolated Gate 1 test APK
         if: github.event_name == 'workflow_dispatch' && env.GT_GATE1_ISOLATED == 'true'
@@ -194,7 +199,7 @@ jobs:
         with:
           name: GT-SoundMaster-Gate1-TEST-debug-only
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 7
+          retention-days: 1
 
       - name: Upload signed GT SoundMaster update APK (manual only)
         if: github.event_name == 'workflow_dispatch' && env.GT_SIGNING_TEST_SIGNED == 'true'
@@ -202,4 +207,4 @@ jobs:
         with:
           name: GT-SoundMaster-SIGNED-APP-release-only
           path: android/app/build/outputs/apk/release/app-release.apk
-          retention-days: 7
+          retention-days: 2

@@ -139,7 +139,9 @@ test('CI compiles signing-test identity without secrets on PR, manual signing is
   assert.doesNotMatch(build, /sed -n 's\/\^Signer #1 certificate SHA-256 digest/);
   assert.match(build, /env\.GT_GATE1_ISOLATED != 'true' && env\.GT_SIGNING_TEST_APP != 'true'/);
   assert.match(build, /if: github\.event_name == 'workflow_dispatch' && env\.GT_SIGNING_TEST_SIGNED == 'true'/);
-  assert.match(build, /retention-days: 7/);
+  assert.match(build, /retention-days: 2/);
+  assert.match(build, /retention-days: 1/);
+  assert.doesNotMatch(build, /retention-days:\s*([4-9]|[1-9]\d+)/);
   assert.match(signing, /base64 --decode/);
   assert.match(signing, /keytool -list/);
   assert.doesNotMatch(signing, /keytool -genkey|keytool -genkeypair/);
